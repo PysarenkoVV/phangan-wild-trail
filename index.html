@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phangan Wild Adventures — Beyond the beach</title>
+<meta name="description" content="Авторские пешие приключения на Koh Phangan: водопады, джунгли и скрытые пляжи. Маленькие группы до 5 гостей.">
+<meta name="theme-color" content="#102D25">
+<meta property="og:title" content="Phangan Wild Adventures — Beyond the beach">
+<meta property="og:description" content="Discover the wild side of Koh Phangan. Small-group hiking adventures.">
+<meta property="og:image" content="assets/img/general__cover-aerial.jpg">
+<link rel="preload" href="assets/img/general__cover-aerial.jpg" as="image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css?v=202612160602">
+<link rel="stylesheet" href="css/trail.css?v=202612160602">
+</head>
+<body class="has-trail">
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Floating island nav -->
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#top" aria-label="Phangan Wild Adventures">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke-width="1.6" opacity=".7"/><path d="M12 38 L24 22 L30 30 L36 18 L52 38"/><path d="M14 45 C19 41 23 41 28 45 C33 49 37 49 42 45 C45 42.6 48 42 50 43" stroke="#4FC1BE"/></svg>
+    <span>Phangan<b>Wild Adventures</b></span>
+  </a>
+  <nav class="nav-links" aria-label="main">
+    <a href="#routes" data-i18n="nav.routes"></a><a href="#gallery" data-i18n="nav.map"></a><a href="#prepare" data-i18n="nav.prepare"></a><a href="#prices" data-i18n="nav.prices"></a>
+  </nav>
+  <div class="nav-right">
+    <button class="lang" id="lang" aria-label="Language"><span data-l="ru">RU</span><span data-l="en">EN</span></button>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu" id="menu" aria-hidden="true">
+  <nav><a href="#routes" data-i18n="nav.routes"></a><a href="#gallery" data-i18n="nav.map"></a><a href="#prepare" data-i18n="nav.prepare"></a><a href="#prices" data-i18n="nav.prices"></a><a href="#book" data-i18n="nav.book"></a></nav>
+</div>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" id="hero" data-stop="start">
+    <div class="hero-media"><img src="assets/img/general__cover-aerial.jpg" alt="" fetchpriority="high"></div>
+    <div class="hero-shade"></div>
+    <div class="hero-inner">
+      <span class="eyebrow" data-i18n="hero.kicker"></span>
+      <h1 class="hero-title"><span class="line"><span>Beyond</span></span><span class="line"><em>the beach.</em></span></h1>
+      <p class="hero-tag">Discover the wild side of Koh Phangan</p>
+      <p class="hero-sub" data-i18n="hero.sub"></p>
+      <div class="hero-cta">
+        <a class="btn" href="#routes"><span data-i18n="hero.cta"></span><i class="btn-ico"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></i></a>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+    </div>
+    <div class="trail-start" id="trailStart" aria-hidden="true"><i></i><span data-i18n="trail.start"></span></div>
+    <div class="hero-coords">9°45′ N · 100°01′ E</div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto" id="about" data-stop="about">
+    <div class="topo-bg"></div>
+    <div class="wrap split">
+      <div class="split-text">
+        <span class="eyebrow reveal" data-i18n="about.kicker"></span>
+        <h2 class="display reveal" data-i18n-html="about.title"></h2>
+        <p class="lead reveal" data-i18n="about.lead"></p>
+        <div class="principles" id="principles"></div>
+      </div>
+      <div class="split-media">
+        <figure class="shell tilt-a reveal"><div class="core"><img src="assets/img/general__jungle-forest.jpg" alt="" loading="lazy"></div></figure>
+        <figure class="shell tilt-b reveal"><div class="core"><img src="assets/img/than-sadet__ts-pool.jpg" alt="" loading="lazy"></div></figure>
+        <blockquote class="quote reveal" data-i18n="about.quote"></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="cats" id="choose" data-stop="choose">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow reveal" data-i18n="choose.kicker"></span><h2 class="display reveal" data-i18n-html="choose.title"></h2></div>
+      <div class="bento" id="bento"></div>
+    </div>
+  </section>
+
+  <!-- JOURNEY: live map chapter -->
+  <section class="journey" id="routes" data-stop="routes">
+    <div class="wrap sec-head jr-head"><span class="eyebrow reveal" data-i18n="routes.kicker"></span><h2 class="display reveal" data-i18n-html="map.title"></h2><p class="lead reveal" id="jrLead"></p></div>
+    <div class="jr-scroll" id="journey">
+      <div class="jr-stage">
+        <div class="jr-map" id="jrMap">
+          <div class="jr-cam" id="jrCam"><img class="jr-base" id="jrBase" alt=""></div>
+          <svg class="jr-svg" id="jrSvg" aria-hidden="true"></svg>
+          <div class="jr-labels" id="jrLabels"></div>
+          <div class="jr-legend" id="jrLegend"></div>
+        </div>
+        <div class="jr-panel" id="jrPanel"></div>
+        <div class="jr-steps" id="jrSteps"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY STRIP -->
+  <section class="strip" id="gallery" data-stop="gallery" aria-label="gallery">
+    <div class="strip-sticky">
+      <div class="wrap sec-head"><span class="eyebrow reveal" data-i18n="gallery.kicker"></span><h2 class="display reveal" data-i18n-html="gallery.title"></h2></div>
+      <div class="strip-track" id="strip"></div>
+      <div class="wrap"><div class="strip-progress"><i id="stripBar"></i></div></div>
+    </div>
+  </section>
+
+  <!-- PREPARE -->
+  <section class="prepare" id="prepare" data-stop="prepare">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow reveal" data-i18n="prep.kicker"></span><h2 class="display reveal" data-i18n-html="prep.title"></h2></div>
+      <div class="prep-grid" id="prepGrid"></div>
+    </div>
+  </section>
+
+  <!-- PRICES -->
+  <section class="prices" id="prices" data-stop="prices">
+    <div class="topo-bg"></div>
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow reveal" data-i18n="cmp.kicker"></span><h2 class="display reveal" data-i18n-html="cmp.title"></h2></div>
+      <div class="ptable reveal" id="ptable" role="table"></div>
+      <p class="note reveal" data-i18n="cmp.note"></p>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="book" id="book" data-stop="book">
+    <div class="book-media"><img src="assets/img/bottle-beach__bottle-viewpoint.jpg" alt="" loading="lazy"></div>
+    <div class="book-shade"></div>
+    <div class="book-inner wrap">
+      <h2 class="display reveal" data-i18n-html="book.title"></h2>
+      <p class="lead reveal" data-i18n="book.lead"></p>
+      <div class="book-cta reveal">
+        <a class="btn book-btn" id="bookBtn" href="#" aria-disabled="true"><i class="wa"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.9L3.5 20.5l4.2-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 8.6c.2-.4.5-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.5 2 2.6 2.6.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.5-2.3.2-2.5-.8-4.4-2.7-5.2-5.2-.3-.9 0-1.7.4-2.1Z"/></svg></i><span data-i18n="bookBtn"></span><i class="btn-ico"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></i></a>
+        <a class="btn light" id="pdfLink" href="assets/downloads/Phangan_Wild_Adventures_RU.pdf" download><span data-i18n="book.pdf"></span><i class="btn-ico"><svg viewBox="0 0 24 24"><path d="M12 5v12M6 11l6 6 6-6"/></svg></i></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Global trail (fixed overlay, follows scroll) -->
+<svg class="trail" id="trail" aria-hidden="true"><defs><clipPath id="trailClip"><rect id="trailClipRect" x="0" y="0" width="100%" height="0"/></clipPath></defs><g id="trailG"></g></svg>
+<nav class="waybar" id="waybar" aria-label="progress"></nav>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><div class="foot-brand">Phangan <b>Wild Adventures</b></div><p class="note">Beyond the beach · Koh Phangan, Thailand</p></div>
+    <details class="credits"><summary data-i18n="foot.credits"></summary><div id="credits"></div></details>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true">
+  <img id="lbImg" alt="">
+  <button class="lb-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <button class="lb-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button class="lb-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="lb-meta"><span id="lbCap"></span><span id="lbCount"></span></div>
+</div>
+
+<!-- Route drawer -->
+<div class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="drawer-bg" data-close></div>
+  <article class="drawer-panel" id="drawerPanel"></article>
+</div>
+
+<script src="js/content.js?v=202612160602"></script>
+<script src="js/credits.js?v=202612160602"></script>
+<script src="js/pins.js?v=202612160602"></script>
+<script src="js/journey.js?v=202612160602"></script>
+<script src="js/site.js?v=202612160602"></script>
+<script src="js/trail.js?v=202612160602"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+// All client-facing copy. RU — main version, EN — secondary.
+// Brand, route and category names stay in English in both versions.
+window.CONTENT = {
+  ru: {
+    lang: "ru",
+    coverKicker: "Koh Phangan · Thailand",
+    coverSub: "Авторские пешие приключения в джунглях, на водопадах и скрытых пляжах. Только для маленьких групп.",
+    coverMeta: ["до 5 гостей", "один тур в день", "сезон 2026/27"],
+    conceptKicker: "Концепция",
+    conceptTitle: "Не экскурсия.<br><em>Приключение.</em>",
+    conceptLead: "Большинство гостей видит Панган с шезлонга. Мы ведём туда, где заканчиваются дороги: к гранитным каскадам в национальном парке, по тропам над морем и к пляжам, до которых добираются только пешком или на лодке.",
+    principles: [
+      ["5", "гостей максимум", "Пять путешественников и гид. Мы успеваем заметить каждого — и темп, и усталость, и лучший кадр."],
+      ["1", "тур в день", "Никаких конвейеров. Утро целиком принадлежит маршруту и вашей группе."],
+      ["3", "уровня сложности", "Easy, Jungle, Wild — маршрут подбирается под вашу форму, а не наоборот."],
+      ["∞", "внимание к безопасности", "Проверка погоды, воды и моря перед выходом. Если условия против нас — переносим."]
+    ],
+    conceptQuote: "Beyond the beach — там, где остров настоящий.",
+    mapKicker: "Карта приключений",
+    mapTitle: "Шесть приключений<br><em>дикого Пангана</em>",
+    mapNote: "Пешие треки построены по данным OpenStreetMap. Схемы лодочных и автомобильных отрезков — условные.",
+    legendWalk: "пеший маршрут", legendBoat: "лодка", legendCar: "трансфер", legendUnsure: "в разработке / уточняется",
+    status: { dev: "в разработке", soon: "coming soon" },
+    chooseKicker: "Выберите приключение",
+    chooseTitle: "Три уровня <em>дикости</em>",
+    cats: {
+      easy: { long: "Easy Adventure — лёгкий вход в дикую природу острова. Короткие тропы к водопадам, природным купелям и смотровым площадкам, где больше времени уходит на купание и виды, чем на дорогу. Подходит, если вы впервые в тропических джунглях, путешествуете с подростками или хотите приключение на полдня без серьёзной нагрузки.", forWho: ["Первый хайк в тропиках", "Пары, друзья, семьи с детьми от 10–12 лет", "Полдня — утром или после обеда"], feel: ["1–2,5 часа ходьбы", "Купание в природных купелях", "Короткие подъёмы, без лазания по скалам"], routeIds: ["01", "02", "06"], name: "Easy Adventure", from: "1 900–2 900 ฿", fit: "базовая подготовка", diff: 2, text: "Короткие выходы к водопадам, природным купелям и смотровым. Свежесть воды, солнечные поляны, лёгкий темп.", photo: "phaeng-domsila/phaeng-cascade", routes: "Routes 01 · 02" },
+      jungle: { long: "Jungle Explorer — полноценный день в джунглях. Подъёмы к панорамным точкам, переходы между скрытыми пляжами, купание, обед у моря и возвращение на лодке. Нужна уверенная ходьба 2,5–3 часа в жару и влажность, но без технических участков и лазания.", forWho: ["Активные путешественники и пары", "Digital nomads и экспаты, уставшие от пляжа", "Кто хочет увидеть остров и с гор, и с моря за один день"], feel: ["4,5–5,5 часа программы", "Набор высоты около 300 м", "Пляжи, купание, обед, лодка"], routeIds: ["03"], name: "Jungle Explorer", from: "2 900–3 900 ฿", fit: "базовая или хорошая", diff: 3, text: "Полноценный день в джунглях: подъёмы к панорамам, скрытые пляжи, купание и обед у моря.", photo: "bamboo-wai-nam/hy-rock-view", routes: "Route 03" },
+      wild: { long: "Wild Expedition — самые дикие и технически сложные маршруты: гранитные валуны, движение по руслу реки, удалённые бухты без дорог. Здесь работают руки и равновесие, а темп задаёт местность. Только для хорошо подготовленных участников — с усиленными требованиями к безопасности и вторым сопровождающим.", forWho: ["Опытные хайкеры", "Хорошая физическая форма, спокойное отношение к высоте и мокрым камням", "Возраст 16–55"], feel: ["4–5 часов программы", "Прыжки по валунам, переходы через воду", "Утренняя проверка погоды, моря и уровня воды"], routeIds: ["04", "05"], name: "Wild Expedition", from: "3 500–4 500 ฿", fit: "хорошая подготовка", diff: 4.5, text: "Гранит, река, удалённые бухты. Длинные и технически сложные маршруты для тех, кто хочет почувствовать остров по-настоящему.", photo: "than-sadet/ts-cascade", routes: "Routes 04 · 05" }
+    },
+    perPerson: "с человека",
+    labels: { duration: "Длительность", distance: "Дистанция", gain: "Набор высоты", walk: "Чистая ходьба", difficulty: "Сложность", age: "Возраст", group: "Группа", fitness: "Подготовка", price: "Стоимость", programme: "Как проходит день", highlights: "Что вас ждёт", safety: "Важно знать", profile: "Профиль высоты", photos: "Фото" },
+    groupVal: "до 5 гостей + гид",
+    prelim: "Программа предварительная: время, дистанции и цены уточняются после полевой проверки маршрута.",
+    routes: {
+      "01": {
+        name: "Paradise Waterfall", cat: "easy", tagline: "Утро у воды на тихом севере острова",
+        intro: "Тропа уходит от рыбацкой деревни Chaloklum в тень джунглей — к каскаду и природным купелям среди гладких валунов. Купаемся, пока остров только просыпается, а потом спускаемся к морю, в тихую рыбацкую деревню Chaloklum.",
+        hero: "paradise-waterfall/pw-pool", heroCap: "Изумрудная купель Paradise Waterfall",
+        inset: ["paradise-waterfall/pw-fall", "paradise-waterfall/pw-red"],
+        facts: { duration: "1,5–2,5 ч · или 4–5 ч в формате Northern Phangan", distance: "≈2,5 км (уточняется)", gain: "≈150 м", walk: "1–1,5 ч", difficulty: 2, age: "10–55", fitness: "базовая", price: "1 900–2 900 ฿" },
+        programme: ["Встреча и трансфер на север острова", "Тропа к Paradise Waterfall и природным купелям", "Купание и отдых на валунах", "Подъём к верхним каскадам (по уровню воды)", "Опция Northern Phangan: деревня Chaloklum, пляж, обед у моря"],
+        safety: "Камни у воды скользкие — нужна обувь с протектором. Лучший сезон — с октября по март; в сухие месяцы верхние каскады могут пересыхать.",
+        gallery: ["paradise-waterfall/pw-lagoon", "paradise-waterfall/pw-cascades"],
+        mapCap: "Схема: водопад, деревня и пляж — реальные точки; расширенная петля у водопада будет проложена после разведки."
+      },
+      "02": {
+        name: "Phaeng Waterfall & Domsila", cat: "easy", tagline: "Morning Jungle Escape",
+        intro: "Национальный парк в самом сердце острова. Вода сбегает по гранитным плитам, корни деревьев превращаются в ступени, а через двадцать минут подъёма лес расступается — и с Domsila открывается весь запад Пангана до островов Ko Tae Nai и Samui.",
+        hero: "phaeng-domsila/phaeng-cascade", heroCap: "Каскады Phaeng",
+        inset: ["phaeng-domsila/ds-panorama", "phaeng-domsila/phaeng-flow"],
+        facts: { duration: "1,5–2,5 ч", distance: "1,5–2,9 км (базовый / расширенный)", gain: "≈90–280 м", walk: "40 мин – 1,5 ч", difficulty: 2.5, age: "12–55", fitness: "базовая", price: "1 900–2 900 ฿" },
+        programme: ["Вход в национальный парк Than Sadet–Ko Pha-ngan", "Каскады Phaeng Noi и Phaeng Yai", "Подъём по корням и верёвочному участку к Domsila", "Панорама и фото над островом", "Купание в купели на обратном пути"],
+        safety: "Короткий крутой участок с верёвками и корнями. Парк работает примерно с 08:30 до 16:30, вход оплачивается наличными. В конце сухого сезона водопад становится скромнее.",
+        gallery: ["phaeng-domsila/ds-panorama-2", "phaeng-domsila/phaeng-stream"],
+        mapCap: "Пеший трек: парковка парка → Domsila по тропам OpenStreetMap, 0,54 км в одну сторону."
+      },
+      "03": {
+        name: "Three Hidden Beaches", cat: "jungle", tagline: "Bamboo & Wai Nam — туда, куда не ведут дороги",
+        intro: "Из шумного Haad Rin тропа круто уходит в джунгли — и через час под ногами уже только море. Haad Yuan, Haad Tien, Wai Nam: три бухты восточного побережья, где нет машин, а обед подают на скалах Bamboo Huts. Назад — на традиционной тайской лодке вдоль берега.",
+        hero: "bamboo-wai-nam/hy-rock-view", heroCap: "Вид с камня-смотровой над Haad Yuan",
+        inset: ["bamboo-wai-nam/hy-rock-drone", "bamboo-wai-nam/hy-aerial"],
+        facts: { duration: "4,5–5,5 ч", distance: "≈5,5 км", gain: "≈320 м", walk: "2,5–3 ч", difficulty: 3, age: "14–55", fitness: "базовая или хорошая", price: "2 900–3 900 ฿" },
+        programme: ["Старт в Haad Rin, крутой подъём в джунгли (≈20 мин)", "Смотровая над Haad Yuan, 276 м", "Спуск к Haad Yuan и купание", "Обед на скалах Bamboo Huts", "Переход через мыс к Haad Tien и Wai Nam", "Возвращение на лонгтейле в Haad Rin"],
+        safety: "Начальный подъём тяжёлый, в джунглях жарко и влажно — берём 2 л воды и электролиты. Лодка выходит только при спокойном море; иначе возвращаемся пешком или на 4×4.",
+        gallery: ["bamboo-wai-nam/hy-bamboo", "bamboo-wai-nam/hy-tien"],
+        mapCap: "Пеший трек по данным OpenStreetMap: 5,46 км, +321 м. Линия лодки — схематично."
+      },
+      "04": {
+        name: "Bottle Beach Coastal Adventure", cat: "wild", tagline: "Дикий север: гранит, прибой и бухта без дорог",
+        intro: "Нижняя тропа от Haad Khom идёт не через лес, а вдоль самого моря — по гранитным валунам, мимо пустых бухт, с прибоем по правую руку. В конце — Bottle Beach, одна из самых красивых бухт острова, куда не проложено ни одной дороги. Обратно — лодкой.",
+        hero: "bottle-beach/bottle-boulders", heroCap: "Гранитные валуны Bottle Beach",
+        inset: ["bottle-beach/bottle-viewpoint", "bottle-beach/bottle-longtail"],
+        facts: { duration: "4–5 ч", distance: "≈2,7 км в одну сторону", gain: "≈150–200 м суммарно", walk: "2–3 ч (оценка)", difficulty: 4.5, age: "16–55", fitness: "хорошая", price: "3 500–4 500 ฿ (предварительно)" },
+        programme: ["Трансфер к Haad Khom", "Нижняя прибрежная тропа по валунам", "Удалённые бухты и морские панорамы", "Bottle Beach: купание и отдых", "Возвращение на лодке в Chaloklum"],
+        safety: "Маршрут в разработке. Свежие отчёты путешественников описывают заросшие участки, лазание по валунам и сложное ориентирование. Продажи откроются только после разведки, оценки приливов и плана эвакуации.",
+        gallery: ["bottle-beach/bottle-wide", "bottle-beach/bottle-sand"],
+        mapCap: "Нижняя тропа нанесена по данным OpenStreetMap и ещё не подтверждена для групп. Пунктир сверху — верхняя тропа, не используется."
+      },
+      "05": {
+        name: "Than Sadet Jungle Expedition", cat: "wild", tagline: "Royal Jungle Expedition — вниз по королевской реке",
+        intro: "Река Than Sadet спускается к морю лестницей из гранитных каскадов. Мы проходим её сверху вниз: Thong Nang, Sampan, Daeng — купели, валуны размером с дом, тень огромных фикусов. Короли Таиланда приезжали сюда больше ста лет назад и оставили монограммы на камнях. Финиш — бухта Than Sadet и обед с видом на море.",
+        hero: "than-sadet/ts-cascade", heroCap: "Каскад реки Than Sadet",
+        inset: ["than-sadet/ts-pool", "than-sadet/ts-beach-rocks"],
+        facts: { duration: "4–5 ч", distance: "≈2–3 км по реке", gain: "≈130 м спуск", walk: "1,5–3 ч", difficulty: 4, age: "16–55", fitness: "хорошая", price: "3 500–4 500 ฿" },
+        programme: ["Трансфер к верхнему входу в национальный парк", "Каскад Thong Nang и первые купели", "Движение по валунам вдоль реки к Sampan", "Daeng и нижние бассейны", "Выход к бухте Than Sadet, обед с видом", "Возвращение на автомобиле"],
+        variants: [["Full Expedition", "весь каскад сверху вниз"], ["Short Expedition", "вход у среднего каскада, для тех, кто хочет меньше нагрузки"]],
+        safety: "Мокрый гранит, корни, высокая влажность и почти нет ветра. После ливня уровень воды поднимается быстро — решение о выходе принимаем утром по контрольной отметке. Лучший сезон — январь–апрель.",
+        gallery: ["than-sadet/ts-boulders", "than-sadet/ts-tree", "than-sadet/ts-beach"],
+        mapCap: "Линия реки по данным OpenStreetMap — не GPS-трек тропы. Точки выхода к дороге уточняются."
+      },
+      "06": {
+        name: "Secret Jungle Viewpoint", cat: "easy", tagline: "Coming soon",
+        intro: "На первой трети тропы к Khao Ra, после старой плотины, лес вдруг открывается — у дома местного жителя остров лежит внизу как на ладони. Мы не идём на вершину: только эта смотровая, тишина и, возможно, купель на обратном пути.",
+        hero: "jungle-viewpoint/khaora-mountain", heroCap: "Khao Ra — самая высокая гора острова",
+        note: "Маршрут проходит разведку. Характеристики и цена появятся после проверки на месте. Полное восхождение на Khao Ra в программу не входит."
+      }
+    },
+    prepKicker: "Подготовка",
+    prepTitle: "Как подготовиться <em>к приключению</em>",
+    bring: ["Закрытая обувь с протектором", "2 л воды (+ наш запас и электролиты)", "Купальник и лёгкое полотенце", "Солнцезащита и головной убор", "Репеллент", "Сухая сумка для телефона", "Наличные на входные билеты (если не включены)"],
+    bringTitle: "Что взять с собой",
+    reqTitle: "Требования к участникам",
+    req: ["Рекомендуемый возраст — до 55 лет; возраст сам по себе не гарантирует пригодность к маршруту", "Easy — базовая подготовка; Jungle — уверенная ходьба 3 часа; Wild — хорошая физическая форма и опыт пересечённой местности", "Перед сложными маршрутами — короткая анкета о здоровье и опыте", "Гид вправе остановить участие, если это небезопасно"],
+    safeTitle: "Безопасность",
+    safe: ["Проверка погоды, уровня воды и состояния моря утром перед выходом", "Аптечка, офлайн-навигация и связь у гида", "План эвакуации и точки выхода для каждого маршрута", "Перенос или замена маршрута при неблагоприятных условиях", "Второй сопровождающий на сложных маршрутах"],
+    cmpKicker: "Сравнение туров",
+    cmpTitle: "Маршруты <em>и цены</em>",
+    cmpCols: ["Маршрут", "Категория", "Длительность", "Сложность", "Возраст", "Стоимость"],
+    cmpNote: "Цены предварительные, с человека. Итоговая стоимость зависит от количества участников, индивидуальной программы, трансфера, лодок и дополнительных услуг. Доступен формат private tour для вашей группы.",
+    finalTitle: "Остров <em>ждёт</em>",
+    finalLead: "Выберите маршрут — и мы подберём день, когда море спокойно, а водопады полны.",
+    finalCta: "Бронирование — через вашего туристического агента",
+    creditsTitle: "Фото и данные",
+    creditsLead: "Все фотографии — реальные снимки Koh Phangan с Wikimedia Commons под свободными лицензиями. Карты: © участники OpenStreetMap (ODbL), рельеф — SRTM (NASA).",
+    page: "стр."
+  },
+  en: {
+    lang: "en",
+    coverKicker: "Koh Phangan · Thailand",
+    coverSub: "Signature hiking adventures through jungle, waterfalls and hidden beaches. Small groups only.",
+    coverMeta: ["max 5 guests", "one tour a day", "season 2026/27"],
+    conceptKicker: "The idea",
+    conceptTitle: "Not a tour.<br><em>An adventure.</em>",
+    conceptLead: "Most visitors see Phangan from a sun lounger. We go where the roads end: granite cascades inside the national park, trails high above the sea, and beaches you can only reach on foot or by boat.",
+    principles: [
+      ["5", "guests maximum", "Five travellers and a guide. Enough attention for everyone — pace, fatigue and the best shot."],
+      ["1", "tour a day", "No conveyor belt. The whole morning belongs to the trail and your group."],
+      ["3", "levels of challenge", "Easy, Jungle, Wild — the route fits your fitness, not the other way round."],
+      ["∞", "care for safety", "Weather, water level and sea checked before every start. If conditions are against us, we reschedule."]
+    ],
+    conceptQuote: "Beyond the beach — where the island is real.",
+    mapKicker: "Adventure map",
+    mapTitle: "Six adventures<br><em>in wild Phangan</em>",
+    mapNote: "Hiking tracks are based on OpenStreetMap data. Boat and car legs are schematic.",
+    legendWalk: "hiking route", legendBoat: "boat", legendCar: "transfer", legendUnsure: "in development / to be confirmed",
+    status: { dev: "in development", soon: "coming soon" },
+    chooseKicker: "Choose your adventure",
+    chooseTitle: "Three levels <em>of wild</em>",
+    cats: {
+      easy: { long: "Easy Adventure is a gentle way into the island's wild side. Short trails to waterfalls, natural pools and viewpoints, where you spend more time swimming and looking than walking. Ideal for your first tropical hike, for travelling with teenagers, or for a half-day adventure without a heavy workout.", forWho: ["First hike in the tropics", "Couples, friends, families with kids from 10–12", "Half a day — morning or afternoon"], feel: ["1–2.5 hours of walking", "Swimming in natural pools", "Short climbs, no scrambling"], routeIds: ["01", "02", "06"], name: "Easy Adventure", from: "1,900–2,900 ฿", fit: "basic fitness", diff: 2, text: "Short escapes to waterfalls, natural pools and viewpoints. Fresh water, sunny clearings, an easy pace.", photo: "phaeng-domsila/phaeng-cascade", routes: "Routes 01 · 02" },
+      jungle: { long: "Jungle Explorer is a full day in the jungle. Climbs to panoramic points, crossings between hidden beaches, swimming, lunch by the sea and a boat ride back. You'll need to walk confidently for 2.5–3 hours in heat and humidity, but there are no technical sections or scrambling.", forWho: ["Active travellers and couples", "Digital nomads and expats tired of the beach", "Anyone who wants the island from the hills and the sea in one day"], feel: ["4.5–5.5 hour programme", "About 300 m of climbing", "Beaches, swimming, lunch, boat"], routeIds: ["03"], name: "Jungle Explorer", from: "2,900–3,900 ฿", fit: "basic to good fitness", diff: 3, text: "A full jungle day: climbs to panoramas, hidden beaches, swimming and lunch by the sea.", photo: "bamboo-wai-nam/hy-rock-view", routes: "Route 03" },
+      wild: { long: "Wild Expedition covers the wildest and most technical routes: granite boulders, moving along a riverbed, remote coves with no roads. Hands and balance are part of the game and the terrain sets the pace. For well-prepared participants only — with stricter safety requirements and a second escort.", forWho: ["Experienced hikers", "Good fitness, calm with heights and wet rock", "Age 16–55"], feel: ["4–5 hour programme", "Boulder-hopping and water crossings", "Morning check of weather, sea and water level"], routeIds: ["04", "05"], name: "Wild Expedition", from: "3,500–4,500 ฿", fit: "good fitness", diff: 4.5, text: "Granite, river, remote coves. Long, technical routes for those who want to feel the real island.", photo: "than-sadet/ts-cascade", routes: "Routes 04 · 05" }
+    },
+    perPerson: "per person",
+    labels: { duration: "Duration", distance: "Distance", gain: "Elevation", walk: "Walking time", difficulty: "Difficulty", age: "Age", group: "Group", fitness: "Fitness", price: "Price", programme: "How the day unfolds", highlights: "Highlights", safety: "Good to know", profile: "Elevation profile", photos: "Photos" },
+    groupVal: "up to 5 guests + guide",
+    prelim: "Preliminary programme: timings, distances and prices are confirmed after field verification of the route.",
+    routes: {
+      "01": {
+        name: "Paradise Waterfall", cat: "easy", tagline: "A morning by the water on the quiet north coast",
+        intro: "The trail leaves the fishing village of Chaloklum for the shade of the jungle — to a cascade and natural pools among smooth boulders. We swim while the island is still waking up, then head down to the sea and the quiet fishing village of Chaloklum.",
+        hero: "paradise-waterfall/pw-pool", heroCap: "The emerald pool of Paradise Waterfall",
+        inset: ["paradise-waterfall/pw-fall", "paradise-waterfall/pw-red"],
+        facts: { duration: "1.5–2.5 h · or 4–5 h as Northern Phangan", distance: "≈2.5 km (tbc)", gain: "≈150 m", walk: "1–1.5 h", difficulty: 2, age: "10–55", fitness: "basic", price: "1,900–2,900 ฿" },
+        programme: ["Meet & transfer to the north of the island", "Trail to Paradise Waterfall and natural pools", "Swim and rest on the boulders", "Climb to the upper cascades (water permitting)", "Northern Phangan option: Chaloklum village, beach, seaside lunch"],
+        safety: "Rocks by the water are slippery — shoes with grip are a must. Best season October–March; upper cascades can dry out in the dry months.",
+        gallery: ["paradise-waterfall/pw-lagoon", "paradise-waterfall/pw-cascades"],
+        mapCap: "Schematic: waterfall, village and beach are real points; the extended loop will be drawn after scouting."
+      },
+      "02": {
+        name: "Phaeng Waterfall & Domsila", cat: "easy", tagline: "Morning Jungle Escape",
+        intro: "A national park in the very heart of the island. Water slides over granite slabs, tree roots become stairs — and after twenty minutes of climbing the forest opens up: from Domsila you see the whole west of Phangan out to Ko Tae Nai and Samui.",
+        hero: "phaeng-domsila/phaeng-cascade", heroCap: "Phaeng cascades",
+        inset: ["phaeng-domsila/ds-panorama", "phaeng-domsila/phaeng-flow"],
+        facts: { duration: "1.5–2.5 h", distance: "1.5–2.9 km (basic / extended)", gain: "≈90–280 m", walk: "40 min – 1.5 h", difficulty: 2.5, age: "12–55", fitness: "basic", price: "1,900–2,900 ฿" },
+        programme: ["Enter Than Sadet–Ko Pha-ngan National Park", "Phaeng Noi and Phaeng Yai cascades", "Climb over roots and a roped section to Domsila", "Panorama and photos above the island", "A swim in the pool on the way back"],
+        safety: "Short steep section with ropes and roots. The park is open roughly 08:30–16:30, entry is paid in cash. The waterfall is modest at the end of the dry season.",
+        gallery: ["phaeng-domsila/ds-panorama-2", "phaeng-domsila/phaeng-stream"],
+        mapCap: "Hiking track: park parking → Domsila along OpenStreetMap trails, 0.54 km one way."
+      },
+      "03": {
+        name: "Three Hidden Beaches", cat: "jungle", tagline: "Bamboo & Wai Nam — where no roads go",
+        intro: "From lively Haad Rin the trail climbs steeply into the jungle — and an hour later there is only sea below. Haad Yuan, Haad Tien, Wai Nam: three east-coast coves with no cars, and lunch served on the rocks of Bamboo Huts. Back by traditional Thai longtail along the coast.",
+        hero: "bamboo-wai-nam/hy-rock-view", heroCap: "View from the Haad Yuan viewpoint rock",
+        inset: ["bamboo-wai-nam/hy-rock-drone", "bamboo-wai-nam/hy-aerial"],
+        facts: { duration: "4.5–5.5 h", distance: "≈5.5 km", gain: "≈320 m", walk: "2.5–3 h", difficulty: 3, age: "14–55", fitness: "basic to good", price: "2,900–3,900 ฿" },
+        programme: ["Start in Haad Rin, steep climb into the jungle (≈20 min)", "Haad Yuan viewpoint, 276 m", "Descent to Haad Yuan and a swim", "Lunch on the rocks at Bamboo Huts", "Over the headland to Haad Tien and Wai Nam", "Longtail ride back to Haad Rin"],
+        safety: "The first climb is tough and the jungle is hot and humid — bring 2 L of water and electrolytes. The boat runs only in calm seas; otherwise we return on foot or by 4×4.",
+        gallery: ["bamboo-wai-nam/hy-bamboo", "bamboo-wai-nam/hy-tien"],
+        mapCap: "Hiking track from OpenStreetMap: 5.46 km, +321 m. Boat line is schematic."
+      },
+      "04": {
+        name: "Bottle Beach Coastal Adventure", cat: "wild", tagline: "The wild north: granite, surf and a bay without roads",
+        intro: "The lower trail from Haad Khom doesn't cross the forest — it follows the sea itself, over granite boulders, past empty coves, with surf on your right. At the end: Bottle Beach, one of the island's most beautiful bays, with no road at all. Back by boat.",
+        hero: "bottle-beach/bottle-boulders", heroCap: "Granite boulders of Bottle Beach",
+        inset: ["bottle-beach/bottle-viewpoint", "bottle-beach/bottle-longtail"],
+        facts: { duration: "4–5 h", distance: "≈2.7 km one way", gain: "≈150–200 m total", walk: "2–3 h (estimate)", difficulty: 4.5, age: "16–55", fitness: "good", price: "3,500–4,500 ฿ (preliminary)" },
+        programme: ["Transfer to Haad Khom", "Lower coastal trail over boulders", "Remote coves and sea panoramas", "Bottle Beach: swim and rest", "Boat back to Chaloklum"],
+        safety: "Route in development. Recent hiker reports describe overgrown sections, boulder scrambling and tricky navigation. Bookings open only after scouting, tide assessment and an evacuation plan.",
+        gallery: ["bottle-beach/bottle-wide", "bottle-beach/bottle-sand"],
+        mapCap: "Lower trail drawn from OpenStreetMap, not yet confirmed for groups. The upper dotted line is the jungle trail — not used."
+      },
+      "05": {
+        name: "Than Sadet Jungle Expedition", cat: "wild", tagline: "Royal Jungle Expedition — down the royal river",
+        intro: "The Than Sadet river descends to the sea as a staircase of granite cascades. We follow it top to bottom: Thong Nang, Sampan, Daeng — pools, house-sized boulders, the shade of giant fig trees. Thai kings came here over a century ago and left their monograms on the rocks. Finish: Than Sadet bay and lunch with a sea view.",
+        hero: "than-sadet/ts-cascade", heroCap: "Cascade on the Than Sadet river",
+        inset: ["than-sadet/ts-pool", "than-sadet/ts-beach-rocks"],
+        facts: { duration: "4–5 h", distance: "≈2–3 km along the river", gain: "≈130 m descent", walk: "1.5–3 h", difficulty: 4, age: "16–55", fitness: "good", price: "3,500–4,500 ฿" },
+        programme: ["Transfer to the upper park entrance", "Thong Nang cascade and the first pools", "Boulder-hopping along the river to Sampan", "Daeng and the lower pools", "Arrive at Than Sadet bay, lunch with a view", "Return by car"],
+        variants: [["Full Expedition", "the whole cascade, top to bottom"], ["Short Expedition", "start at the middle cascade, for a lighter day"]],
+        safety: "Wet granite, roots, high humidity and little breeze. After heavy rain the water rises fast — we decide each morning against a marker rock. Best season January–April.",
+        gallery: ["than-sadet/ts-boulders", "than-sadet/ts-tree", "than-sadet/ts-beach"],
+        mapCap: "River line from OpenStreetMap — not a GPS trail track. Road exits to be confirmed."
+      },
+      "06": {
+        name: "Secret Jungle Viewpoint", cat: "easy", tagline: "Coming soon",
+        intro: "A third of the way up the Khao Ra trail, past an old weir, the forest suddenly opens — by a local man's house the island lies below you. We don't go to the summit: just this viewpoint, the silence and perhaps a pool on the way down.",
+        hero: "jungle-viewpoint/khaora-mountain", heroCap: "Khao Ra — the island's highest mountain",
+        note: "The route is being scouted. Details and price will follow after on-site checks. The full Khao Ra ascent is not part of the programme."
+      }
+    },
+    prepKicker: "Preparation",
+    prepTitle: "Getting ready <em>for adventure</em>",
+    bring: ["Closed shoes with good grip", "2 L of water (+ our reserve and electrolytes)", "Swimwear and a light towel", "Sun protection and a hat", "Insect repellent", "Dry bag for your phone", "Cash for park fees (if not included)"],
+    bringTitle: "What to bring",
+    reqTitle: "Who can join",
+    req: ["Recommended age up to 55; age alone does not guarantee fitness for a route", "Easy — basic fitness; Jungle — confident 3-hour walking; Wild — good fitness and rough-terrain experience", "A short health & experience questionnaire before demanding routes", "The guide may stop participation if it becomes unsafe"],
+    safeTitle: "Safety",
+    safe: ["Weather, water level and sea checked every morning", "First-aid kit, offline navigation and communication with the guide", "Evacuation plan and exit points for every route", "Rescheduling or switching routes in bad conditions", "A second escort on demanding routes"],
+    cmpKicker: "Compare tours",
+    cmpTitle: "Routes <em>& prices</em>",
+    cmpCols: ["Route", "Category", "Duration", "Difficulty", "Age", "Price"],
+    cmpNote: "Preliminary prices per person. The final price depends on group size, custom programme, transfer, boats and extras. Private tours are available for your group.",
+    finalTitle: "The island <em>is waiting</em>",
+    finalLead: "Choose your route — we'll pick a day when the sea is calm and the waterfalls are full.",
+    finalCta: "Bookings through your travel agent",
+    creditsTitle: "Photos & data",
+    creditsLead: "All photos are real images of Koh Phangan from Wikimedia Commons under free licences. Maps: © OpenStreetMap contributors (ODbL), relief — SRTM (NASA).",
+    page: "p."
+  }
+};
