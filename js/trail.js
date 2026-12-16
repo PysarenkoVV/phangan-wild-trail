@@ -345,6 +345,33 @@
     const ptsAt = r.points.map((q) => { let best = 0, bd = 1e9; pts.forEach((p) => { const d = Math.hypot(p.x - q.p[0], p.y - q.p[1]); if (d < bd) { bd = d; best = p.l; } }); return { ...q, f: L ? best / L : 0 }; });
     RT[n] = { r, pts, L, ptsAt };
   });
+  // detailed map tiles: assets/maps/detail/z{0..2}/{x}_{y}.jpg (z2 = 16 px per map unit); missing = open sea
+  let DT = null; const tiles = new Map();
+  fetch("assets/maps/detail/index.json").then((r) => r.json()).then((d) => {
+    DT = { res: d.res, dims: d.dims, sea: Object.fromEntries(Object.entries(d.sea).map(([z, l]) => [z, new Set(l)])) };
+    const [nx, ny] = DT.dims[0]; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) tile(0, x, y, true); // tiny fallback level, kept
+    jDirty = true; reqJ();
+  }).catch(() => {});
+  function tile(z, x, y, keep) {
+    const k = z + "/" + x + "_" + y; let im = tiles.get(k);
+    if (im) { tiles.delete(k); tiles.set(k, im); return im; } // LRU touch
+    if (DT.sea[z].has(y * DT.dims[z][0] + x)) return "sea";
+    im = new Image(); im.decoding = "async"; im.keep = keep; im.onload = () => { im.ok = true; jDirty = true; reqJ(); };
+    im.src = `assets/maps/detail/z${z}/${x}_${y}.jpg`; tiles.set(k, im);
+    if (tiles.size > 140) for (const [kk, v] of tiles) { if (tiles.size <= 120) break; if (!v.keep) tiles.delete(kk); } // cap decoded memory (Android)
+    return im;
+  }
+  function drawTile(z, x, y, X, Y, w, h) {
+    const im = tile(z, x, y);
+    if (im === "sea") { ctx.fillRect(X, Y, w, h); return; }
+    if (im.ok) { ctx.drawImage(im, X, Y, w, h); return; }
+    // not loaded yet: draw the matching quarter of the coarser tile
+    for (let zz = z - 1, s = 2; zz >= 0; zz--, s *= 2) {
+      const px = Math.floor(x / s), py = Math.floor(y / s), p = tile(zz, px, py);
+      if (p === "sea") { ctx.fillRect(X, Y, w, h); return; }
+      if (p.ok) { const q = 512 / s; ctx.drawImage(p, (x - px * s) * q, (y - py * s) * q, q, q, X, Y, w, h); return; }
+    }
+  }
   let MW = 0, MH = 0, FA = null, camOv = null, jDirty = true, jTop = 0, jH = 0, active = null, lastJ = -1;
 
   function layoutJourney() {
@@ -367,7 +394,7 @@
     return { cx: (bb[0] + bb[2]) / 2, cy: (bb[1] + bb[3]) / 2, s };
   }
   function camFor(n) {
-    const rt = RT[n], loc = rt.r.local, im = imgs["l" + n];
+    const rt = RT[n], loc = rt.r.local;
     const pxPerUnit = loc ? 1800 / (loc[2] - loc[0]) : 3;
     const cap = Math.max(camOv.s * 1.4, (pxPerUnit / dpr) * 1.25);
     return fit(rt.r.bbox, isMobile() ? 0.16 : 0.22, cap);
@@ -400,20 +427,22 @@
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     const [x0, y0] = proj(c, 0, 0);
     if (base.ok) ctx.drawImage(base, x0, y0, J.W * c.s, J.H * c.s);
-    // detailed local base: crossfade in when zoomed
-    IDS.forEach((n) => {
-      const loc = J.routes[n].local; if (!loc) return;
-      const near = S.seg === n || (S.seg !== "intro" && S.seg !== "outro" && Math.abs(IDS.indexOf(S.seg) - IDS.indexOf(n)) === 1);
-      if (!near) return;
-      const im = loadImg("l" + n, `assets/maps/local-${n}.jpg`);
-      const zoom = c.s / camOv.s; const a = clamp((zoom - 1.6) / 1.6, 0, 1);
-      if (!im.ok || a <= 0.01) return;
-      const [lx, ly] = proj(c, loc[0], loc[1]); const lw = (loc[2] - loc[0]) * c.s, lh = (loc[3] - loc[1]) * c.s;
-      // soft edges: draw with feathered alpha via radial gradient mask
-      ctx.save(); ctx.globalAlpha = a;
-      ctx.drawImage(im, lx, ly, lw, lh);
+    // one seamless detailed island map (tile pyramid), faded in as a whole when zoomed — no patch edges
+    const zoom = c.s / camOv.s, a = clamp((zoom - 1.6) / 1.6, 0, 1);
+    if (DT && a > 0.01) {
+      const want = c.s * dpr; let z = 0; while (z < 2 && DT.res / 2 ** (2 - z) < want * 0.8) z++;
+      const res = DT.res / 2 ** (2 - z), tu = 512 / res, [nx, ny] = DT.dims[z];
+      const ux0 = c.cx - (FA.x + FA.w / 2) / c.s, uy0 = c.cy - (FA.y + FA.h / 2) / c.s;
+      const tx0 = Math.max(0, Math.floor(ux0 / tu)), ty0 = Math.max(0, Math.floor(uy0 / tu));
+      const tx1 = Math.min(nx - 1, Math.floor((ux0 + MW / c.s) / tu)), ty1 = Math.min(ny - 1, Math.floor((uy0 + MH / c.s) / tu));
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = "#0b211b";
+      for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+        const [ax, ay] = proj(c, tx * tu, ty * tu), [bx, by] = proj(c, (tx + 1) * tu, (ty + 1) * tu);
+        const X0 = Math.round(ax * dpr), Y0 = Math.round(ay * dpr), w = Math.round(bx * dpr) - X0, h = Math.round(by * dpr) - Y0;
+        drawTile(z, tx, ty, X0, Y0, w, h);
+      }
       ctx.restore();
-    });
+    }
     // vignette
     const g = ctx.createRadialGradient(MW / 2, MH / 2, Math.min(MW, MH) * 0.35, MW / 2, MH / 2, Math.max(MW, MH) * 0.75);
     g.addColorStop(0, "rgba(11,33,27,0)"); g.addColorStop(1, "rgba(11,33,27,.55)"); ctx.fillStyle = g; ctx.fillRect(0, 0, MW, MH);
