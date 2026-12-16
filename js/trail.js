@@ -45,12 +45,38 @@
   let markers = [];
 
   const catmull = (P, per) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < per; k++) { const t = k / per, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); } } out.push(P[P.length - 1].slice()); return out; };
-  // full-circle curl inserted after vp[i], tangent-continuous, bulging upward
-  function curlAt(vp, i, r) {
-    const q = vp[i], tvx = vp[i + 1][0] - vp[i - 1][0], tvy = vp[i + 1][1] - vp[i - 1][1], tl = Math.hypot(tvx, tvy) || 1;
-    const T = [tvx / tl, tvy / tl]; let N = [T[1], -T[0]]; if (N[1] > 0) N = [-N[0], -N[1]];
-    const loop = []; for (let k = 1; k <= 44; k++) { const a = (k / 44) * Math.PI * 2; loop.push([q[0] + T[0] * r * Math.sin(a) + N[0] * r * (1 - Math.cos(a)), q[1] + T[1] * r * Math.sin(a) + N[1] * r * (1 - Math.cos(a))]); }
-    vp.splice(i + 1, 0, ...loop);
+  // seeded random: same shape on every load, different shape for every curl
+  const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // organic curl from Q to R (never a perfect circle): squashed, leaning, wobbly loop — or a small hump.
+  // Tangent-continuous at both ends; points carry a 3rd value (drive) interpolated Q[2]->R[2].
+  function wildCurl(Q, R, T, N, r, rnd, bump, n = 52) {
+    const out = [];
+    const sx = 0.85 + 0.4 * rnd(), sy = 0.75 + 0.4 * rnd(), lean = (rnd() - 0.5) * 0.8, p1 = rnd() * 6.3, p2 = rnd() * 6.3, a1 = 0.1 + 0.14 * rnd(), a2 = 0.05 + 0.08 * rnd();
+    for (let k = 1; k <= n; k++) {
+      const t = k / n; let ox, oy;
+      if (bump) { const sn = Math.sin(Math.PI * t); oy = r * 0.9 * sy * sn * sn * (1 + a1 * Math.sin(6 * t + p1)); ox = r * 0.35 * lean * Math.sin(2 * Math.PI * t); }
+      else { const a0 = t * 2 * Math.PI, aa = a0 + lean * Math.sin(a0), m = 1 + a1 * Math.sin(2 * aa + p1) + a2 * Math.sin(3 * aa + p2); ox = r * sx * m * Math.sin(aa); oy = r * sy * m * (1 - Math.cos(aa)); }
+      out.push([lerp(Q[0], R[0], t) + T[0] * ox + N[0] * oy, lerp(Q[1], R[1], t) + T[1] * ox + N[1] * oy, Q[2] != null ? lerp(Q[2], R[2], t) : 0]);
+    }
+    return out;
+  }
+  // replace the stretch vp[i+1..j] (about `adv` px of path) with a wild curl. N = side the curl bulges to (null = upward)
+  function curlInto(vp, i, r, adv, N, rnd) {
+    const bump = rnd() < 0.3; if (bump) adv = Math.max(adv, r * 3); else adv = clamp(adv, r * 0.35, r * 0.9);
+    let j = i + 1, acc = 0; while (j < vp.length - 1 && acc < adv) { acc += Math.hypot(vp[j][0] - vp[j - 1][0], vp[j][1] - vp[j - 1][1]); j++; }
+    const Q = vp[i], R = vp[j], tx = R[0] - Q[0], ty = R[1] - Q[1], tl = Math.hypot(tx, ty) || 1, T = [tx / tl, ty / tl];
+    if (!N) { N = [T[1], -T[0]]; if (N[1] > 0) N = [-N[0], -N[1]]; }
+    vp.splice(i + 1, j - i, ...wildCurl(Q, R, T, N, r, rnd, bump));
+  }
+  // hand-drawn wobble across a polyline (perpendicular, faded at both ends)
+  function wobble(vp, amp, rnd) {
+    const p1 = rnd() * 6.3, p2 = rnd() * 6.3; let L = 0; const ls = vp.map((q, i) => (L += i ? Math.hypot(q[0] - vp[i - 1][0], q[1] - vp[i - 1][1]) : 0));
+    return vp.map((q, i) => {
+      if (!i || i === vp.length - 1) return q;
+      const a = vp[i - 1], b = vp[i + 1], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
+      const e = Math.min(1, ls[i] / 120, (L - ls[i]) / 120), o = amp * e * (Math.sin(ls[i] / 31 + p1) * 0.65 + Math.sin(ls[i] / 13 + p2) * 0.35);
+      return [q[0] - (ty / tl) * o, q[1] + (tx / tl) * o];
+    });
   }
   function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
 
@@ -96,33 +122,34 @@
       const h = y1 - y0; if (h < 2) return;
       const ramp = (y) => { const e = Math.min(1, (y - y0) / 140, (y1 - y) / 140); return e <= 0 ? 0 : e * e * (3 - 2 * e); };
       const off = (y) => { const u = Math.sin((y - y0) / 68 + 0.6) * 0.72 + Math.sin((y - y0) / 29) * 0.28; return (u < 0 ? u * sideOut : u * sideIn) * dir * ramp(y); };
-      const r = mob ? 0 : Math.min(18, (sideIn + sideOut) / 2 - 3), adv = 46;
-      const n = r >= 9 ? Math.max(0, Math.floor((h - 260) / 700)) : 0;
-      const marks = []; for (let k = 1; k <= n; k++) marks.push(y0 + (h * k) / (n + 1));
-      let ya = y0;
-      const straight = (yA, yB) => { const vp = []; const m = Math.max(2, Math.ceil((yB - yA) / 7)); for (let i = 0; i <= m; i++) { const y = lerp(yA, yB, i / m); vp.push([x0 + off(y), y]); } piece(vp, yA, yB); };
-      marks.forEach((my) => {
-        straight(ya, my);
-        // curl: forward-moving loop toward the content side (dir), returns to the run
-        const vp = [], m = 40, qx = x0 + off(my);
-        for (let i = 0; i <= m; i++) { const f = (i / m) * Math.PI * 2; vp.push([qx + dir * r * (1 - Math.cos(f)), my + (adv * i) / m + r * Math.sin(f)]); }
-        piece(vp, my, my + adv); ya = my + adv;
-      });
-      straight(ya, y1);
+      const rnd = rng(Math.round(y0 * 7 + x0));
+      const r = mob ? 0 : Math.min(18, (sideIn + sideOut) / 2 - 3);
+      const n = r >= 9 ? Math.max(0, Math.floor((h - 260) / 650)) : 0;
+      const vp = []; const m = Math.max(2, Math.ceil(h / 7));
+      for (let i = 0; i <= m; i++) { const y = lerp(y0, y1, i / m); vp.push([x0 + off(y), y, y]); }
+      // curls at jittered positions, processed bottom-up so indices stay valid
+      for (let k = n; k >= 1; k--) {
+        const my = y0 + (h * (k + (rnd() - 0.5) * 0.5)) / (n + 1); let i = 1; while (i < vp.length - 2 && vp[i][1] < my) i++;
+        const room = dir > 0 ? cL - 12 - vp[i][0] : vp[i][0] - (W - cL + 12), rr = Math.min(r * (0.7 + 0.5 * rnd()), room / 3.1);
+        if (rr >= 6) curlInto(vp, i, rr, 30 + 30 * rnd(), [dir, 0], rnd);
+      }
+      vp.forEach((q, i) => { if (i === 0 && pts.length) return; pts.push({ x: q[0], y: q[1], d: q[2] }); });
     };
-    // crossing: serpentine with curls through an empty band [ya, yb]
     const crossing = (xa, ya, xb, yb, bandBot, center) => {
       const h = yb - ya, dx = xb - xa, dir = Math.sign(dx) || 1, ad = Math.abs(dx);
       const hb = bandBot - ya; // usable height for the swoops
       const sw = Math.min(46, hb * 0.18);
       const P = [[xa, ya], [xa + dir * Math.min(70, ad * 0.06), ya + hb * 0.42], [xa + dx * 0.3, ya + hb * 0.62 + sw], [xa + dx * 0.52, ya + hb * 0.5 - sw * 0.6], [xa + dx * 0.76, ya + hb * 0.72 + sw * 0.5], center ? [xb, yb - Math.min(90, hb * 0.4)] : [xb - dir * Math.min(60, ad * 0.05), ya + hb * 0.9], [xb, yb]];
-      let vp = catmull(P, 26);
-      // curls at ~0.32 and ~0.72 of the way (one on short crossings)
-      const fr = ad > 520 ? [0.33, 0.7] : [0.5];
-      fr.slice().reverse().forEach((f) => {
+      const rnd = rng(Math.round(ya * 3 + xa));
+      for (let k = 2; k < P.length - 2; k++) P[k][1] += (rnd() - 0.5) * hb * 0.16;
+      let vp = wobble(catmull(P, 26), mob ? 2 : 5, rnd);
+      // 2-3 wild curls / humps on long crossings, one on short ones
+      const cnt = ad > 520 ? 2 + (rnd() < 0.45 ? 1 : 0) : 1, fr = [];
+      for (let k = 1; k <= cnt; k++) fr.push((k - 0.5 + (rnd() - 0.5) * 0.5) / cnt * 0.8 + 0.1);
+      fr.reverse().forEach((f) => {
         const tx = xa + dx * f; let i = 1; while (i < vp.length - 2 && (vp[i][0] - tx) * dir < 0) i++;
-        const r = Math.min(mob ? 0 : 58, (vp[i][1] - ya - 8) / 2); if (r < 14) return;
-        curlAt(vp, i, r);
+        const r = Math.min(mob ? 0 : 46, (vp[i][1] - ya - 8) / 3.2) * (0.65 + 0.35 * rnd()); if (r < 12) return;
+        curlInto(vp, i, r, r * (0.6 + 0.8 * rnd()), null, rnd);
       });
       piece(vp, ya, yb);
     };
@@ -529,9 +556,10 @@
       const [px, py] = proj(camOv, pinEls[0].p[0], pinEls[0].p[1]);
       const dx = px - ex, mob = isMobile();
       const P = [[ex, -12], [ex + (mob ? 6 : 18), py * 0.28], [ex + dx * 0.22, py * 0.62], [ex + dx * 0.45, py * 0.5], [ex + dx * 0.68, py * 0.86], [px - dx * 0.12, py + (mob ? 30 : 55)], [px, py]];
-      const vp = catmull(P, 30);
+      let vp = catmull(P, 30);
       const tx = ex + dx * 0.45; let i = 1; while (i < vp.length - 2 && vp[i][0] < tx) i++;
-      curlAt(vp, i, mob ? 16 : clamp(py * 0.12, 18, 42));
+      const rr = rng(7); curlInto(vp, i, mob ? 14 : clamp(py * 0.09, 16, 32), 34, null, rr);
+      vp = wobble(vp, mob ? 2 : 4, rr);
       let L = 0; const pts = vp.map((q, k) => { if (k) L += Math.hypot(q[0] - vp[k - 1][0], q[1] - vp[k - 1][1]); return { x: q[0], y: q[1], l: L }; });
       const d = "M" + vp.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L");
       apSvg.setAttribute("width", MW); apSvg.setAttribute("height", MH); apSvg.setAttribute("viewBox", `0 0 ${MW} ${MH}`);
