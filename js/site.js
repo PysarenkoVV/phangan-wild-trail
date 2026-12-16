@@ -272,7 +272,10 @@
       target = Math.min(maxY(), Math.max(0, target + dy * 1.05));
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: false });
-    addEventListener("scroll", () => { if (!raf) { cur = target = scrollY; } }, { passive: true });
+    addEventListener("scroll", () => {
+      if (raf && Math.abs(scrollY - cur) > 3 && cur <= maxY()) { cancelAnimationFrame(raf); raf = 0; tween = null; } // scrollbar/keys/programmatic scroll wins
+      if (!raf) { cur = target = scrollY; }
+    }, { passive: true });
   }
 
   render(); sizeGallery(); addEventListener("load", sizeGallery);
