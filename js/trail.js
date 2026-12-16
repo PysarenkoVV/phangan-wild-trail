@@ -354,7 +354,7 @@
     canvas.width = Math.round(MW * dpr); canvas.height = Math.round(MH * dpr); canvas.style.width = MW + "px"; canvas.style.height = MH + "px";
     jsvg.setAttribute("width", MW); jsvg.setAttribute("height", MH);
     // fit area (where the camera centres things)
-    FA = isMobile() ? { x: 44, y: 122, w: MW - 64, h: MH * 0.42 - 132 } : { x: 40, y: 140, w: MW - 80, h: MH - 220 };
+    FA = isMobile() ? { x: 44, y: 118, w: MW - 64, h: MH * 0.42 - 168 } : { x: 40, y: 140, w: MW - 80, h: MH - 220 };
     camOv = fit([0, 0, J.W, J.H], 0.04);
     jTop = docTop(jr); jH = jr.offsetHeight - VH;
     jDirty = true;
