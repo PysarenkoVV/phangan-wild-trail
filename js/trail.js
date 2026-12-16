@@ -98,10 +98,10 @@
     const side = mob ? () => gL : (i, id) => (id === "book" ? W / 2 : (i % 2 ? gL : gR));
     stops.forEach((s, i) => { if (s.id !== "start") s.x = side(i, s.id); s.side = s.x === gL ? "left" : s.x === gR ? "right" : "center"; });
     // journey gap: trail dives into the map
-    const jr = $("#journey"); const gap = jr ? [docTop(jr) + 40, docTop(jr) + jr.offsetHeight - 10] : null;
+    const jr = $("#journey"); const gap = jr ? [docTop(jr), docTop(jr) + jr.offsetHeight - 10] : null;
 
     // ---- winding path. Each point: x,y (visual), d (scroll drive, monotonic), l (length)
-    const pts = [];
+    const pts = []; let entry = null;
     const wrap = document.querySelector(".wrap");
     const cL = wrap ? wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft) : 80;
     const sideIn = mob ? 4 : clamp(cL - gL - 20, 10, 46), sideOut = mob ? 5 : Math.max(8, gL - 12);
@@ -159,7 +159,8 @@
       let c = pts[pts.length - 1]; const b = stops[i];
       const dir = (x) => (x < W / 2 ? 1 : -1);
       if (gap && c.y < gap[0] && b.y > gap[1]) {
-        runSide(c.x, c.y, gap[0], dir(c.x)); const e = pts[pts.length - 1]; e.brk = true;
+        runSide(c.x, c.y, gap[0], dir(c.x)); const e = pts[pts.length - 1]; e.brk = true; const e0 = pts[pts.length - 2] || e;
+        entry = { x: e.x, dx: e.x - e0.x, dy: e.y - e0.y || 1 }; // where the page trail hands over to the map approach
         pts.push({ x: c.x, y: gap[1], d: gap[1], resume: true }); c = pts[pts.length - 1];
       }
       if (Math.abs(c.x - b.x) < 2) { runSide(c.x, c.y, b.y, dir(c.x)); continue; }
@@ -184,7 +185,7 @@
       if (p.brk) { cur.pts.push(p); cur = null; return; }
       cur.pts.push(p);
     });
-    T = { pts, chunks: chunks.filter((c) => c.pts.length > 1), stops, gap, top: stops[0].y, end: last.d, W, mob, bands, gL };
+    T = { pts, chunks: chunks.filter((c) => c.pts.length > 1), stops, gap, top: stops[0].y, end: last.d, W, mob, bands, gL, entry };
     renderTrail();
   }
 
@@ -549,13 +550,13 @@
       apSvg = document.createElementNS(NS, "svg"); apSvg.setAttribute("class", "jr-approach");
       apSvg.innerHTML = '<path class="b"/><path class="p"/>'; canvas.after(apSvg);
     }
-    const key = `${MW}x${MH}x${T.gL}`;
+    const en = T.entry || { x: T.gL || 30, dx: 0, dy: 1 }, key = `${MW}x${MH}x${en.x.toFixed(1)}`;
     if (!ap || ap.key !== key) {
       const mr = map.getBoundingClientRect();
-      const ex = clamp((T.gL || 30) - mr.left, 12, MW * 0.3);
+      const ex = en.x - mr.left, k0 = clamp(en.dx / Math.abs(en.dy), -1.5, 1.5); // continue exactly from the page trail end, same heading
       const [px, py] = proj(camOv, pinEls[0].p[0], pinEls[0].p[1]);
       const dx = px - ex, mob = isMobile();
-      const P = [[ex, -12], [ex + (mob ? 6 : 18), py * 0.28], [ex + dx * 0.22, py * 0.62], [ex + dx * 0.45, py * 0.5], [ex + dx * 0.68, py * 0.86], [px - dx * 0.12, py + (mob ? 30 : 55)], [px, py]];
+      const P = [[ex - k0 * 12, -12], [ex, 0], [ex + k0 * py * 0.12, py * 0.12], [ex + (mob ? 6 : 18), py * 0.28], [ex + dx * 0.22, py * 0.62], [ex + dx * 0.45, py * 0.5], [ex + dx * 0.68, py * 0.86], [px - dx * 0.12, py + (mob ? 30 : 55)], [px, py]];
       let vp = catmull(P, 30);
       const tx = ex + dx * 0.45; let i = 1; while (i < vp.length - 2 && vp[i][0] < tx) i++;
       const rr = rng(7); curlInto(vp, i, mob ? 14 : clamp(py * 0.09, 16, 32), 34, null, rr);
