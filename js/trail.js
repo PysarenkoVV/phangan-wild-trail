@@ -490,7 +490,7 @@
   function buildMapUI() {
     labels.innerHTML = "";
     placeEls = J.places.filter((p) => p.l !== "Khao Ra").map((p) => { const e = document.createElement("span"); e.className = "jr-place"; e.textContent = p.l; labels.appendChild(e); return { e, p: p.p }; });
-    pinEls = IDS.map((n) => { const rt = RT[n], st = rt.pts[0]; const e = document.createElement("button"); e.className = `jr-pin ${J.routes[n].kind}`; e.style.setProperty("--c", colOf(n));
+    pinEls = IDS.map((n) => { const rt = RT[n], st = rt.pts[0]; const e = document.createElement("button"); e.className = `jr-pin ${J.routes[n].kind === "soon" ? "" : J.routes[n].kind}`; /* 06 is a real route (only the viewpoint spot is tbc): solid pin like the others */ e.style.setProperty("--c", colOf(n));
       e.innerHTML = `<b>${n}</b><span>${window.CONTENT[lang()].routes[n].name}</span>`; e.addEventListener("click", () => go(n)); labels.appendChild(e);
       const mid = rt.pts[Math.floor(rt.pts.length / 2)]; return { e, n, p: [mid.x, mid.y] }; });
     labelEls = [];
@@ -502,7 +502,14 @@
     const c = S.cam, zoom = c.s / camOv.s, ov = S.seg === "intro" || S.seg === "outro";
     const inView = (x, y) => x > -40 && y > -40 && x < MW + 40 && y < MH + 40;
     placeEls.forEach(({ e, p }) => { const [x, y] = proj(c, p[0], p[1]); e.style.transform = `translate(${x}px,${y}px)`; e.style.opacity = ov && zoom < 1.3 && inView(x, y) ? 0.85 : 0; });
-    pinEls.forEach(({ e, n, p }) => { const [x, y] = proj(c, p[0], p[1]); e.style.transform = `translate(${x}px,${y}px)`; e.classList.toggle("flip", n === "06" || x > MW - 190);
+    // pins never touch: relax screen positions apart (06 and 02 sit close on the overview)
+    const pp = pinEls.map(({ p }) => proj(c, p[0], p[1])), minD = isMobile() ? 50 : 60;
+    for (let it = 0; it < 6; it++) for (let i = 0; i < pp.length; i++) for (let j = i + 1; j < pp.length; j++) {
+      let dx = pp[j][0] - pp[i][0], dy = pp[j][1] - pp[i][1], d = Math.hypot(dx, dy);
+      if (d >= minD) continue; if (d < 0.01) { dx = 0; dy = 1; d = 1; }
+      const k = (minD - d) / 2 / d; pp[i][0] -= dx * k; pp[i][1] -= dy * k; pp[j][0] += dx * k; pp[j][1] += dy * k;
+    }
+    pinEls.forEach(({ e, n }, i) => { const [x, y] = pp[i]; e.style.transform = `translate(${x}px,${y}px)`; e.classList.toggle("flip", n === "06" || x > MW - 190);
       const show = ov ? 1 : 0; e.classList.toggle("vis", !!show && inView(x, y)); e.classList.toggle("lbl", S.seg === "intro" || S.seg === "outro"); });
     labelEls.forEach(({ e, n, q }) => { const [x, y] = proj(c, q.p[0], q.p[1]); e.style.transform = `translate(${x}px,${y}px)`; e.classList.toggle("flip", x > MW * 0.62);
       const on = S.seg === n && (S.draw[n] || 0) >= q.f - 0.02 && S.u > 0.2; e.classList.toggle("vis", on && inView(x, y)); });
