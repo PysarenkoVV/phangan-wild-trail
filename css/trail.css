@@ -20,12 +20,14 @@
   opacity:0;transform:translateX(-6px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .stop-mark.right{flex-direction:row-reverse}.stop-mark.right i{margin-left:0;margin-right:-19px}
 .stop-mark.right span{transform:translateX(6px)}
-.stop-mark.center{flex-direction:column-reverse;gap:8px;height:auto;margin-top:-19px}.stop-mark.center i{margin-left:0}.stop-mark.center.hit::after{left:50%;top:auto;bottom:0;margin-left:-19px}
+.stop-mark.left span{position:absolute;left:-30px;top:30px;writing-mode:vertical-rl;transform:rotate(180deg) translateY(8px)}
+.stop-mark.left.hit span{transform:rotate(180deg)}
+.stop-mark.center{flex-direction:column;gap:10px;height:auto;margin-top:-19px}.stop-mark.center i{margin-left:0}.stop-mark.center span{transform:translateY(-6px)}.stop-mark.center.hit span{transform:none}
 .stop-mark.hit i{background:#E8D9BC;color:#102D25;border-color:#E8D9BC;transform:scale(1.08)}
 .stop-mark.hit span{opacity:1;transform:none;color:#E8D9BC}
 .stop-mark.hit::after{content:"";position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;border:2px solid #E8D9BC;animation:hitRing 1.4s var(--ease) 1 forwards}
 .stop-mark.right.hit::after{left:auto;right:-19px}
-.stop-mark.center.hit::after{left:-19px}
+.stop-mark.center.hit::after{left:50%;top:0;margin-left:-19px}
 @keyframes hitRing{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
 .stop-mark:hover i{border-color:#F6F3EA}
 
@@ -62,7 +64,7 @@
   border:1px solid rgba(246,243,234,.14);transition:opacity .7s var(--ease),transform .7s var(--ease);opacity:0}
 .waybar.ready{opacity:1}
 .waybar.hidden{opacity:0;transform:translate(-50%,24px);pointer-events:none}
-.wb-track{position:absolute;left:22px;right:22px;top:50%;height:1px;background:rgba(232,217,188,.18);pointer-events:none}
+.wb-track{position:absolute;left:28px;right:28px;bottom:3px;height:2px;border-radius:2px;overflow:hidden;background:rgba(232,217,188,.18);pointer-events:none}
 .wb-fill{position:absolute;inset:0;background:#E8D9BC;transform-origin:0 50%;transform:scaleX(0)}
 .wb-dot{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:99px;color:rgba(246,243,234,.6);font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;transition:color .5s var(--ease),background .5s var(--ease)}
 .wb-dot i{width:9px;height:9px;border-radius:50%;background:#102D25;border:1.5px solid rgba(232,217,188,.5);transition:all .5s var(--ease)}
@@ -220,3 +222,13 @@
   .jp-ph{margin-top:8px}.jp-ph figure{height:52px}
   .jp-cta{padding-top:10px}
 }
+
+/* intro: trail continues into the map up to pin 01 */
+.jr-approach{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;transition:opacity .5s var(--ease)}
+.jr-approach.off{opacity:0}
+.jr-approach path{fill:none;stroke-linecap:round}
+.jr-approach .b{stroke:rgba(232,217,188,.26);stroke-width:2;stroke-dasharray:1.5 10}
+.jr-approach .p{stroke:#E8D9BC;stroke-width:2.6;filter:drop-shadow(0 0 6px rgba(232,217,188,.35))}
+#jrSteps{transition:opacity .5s var(--ease)}
+#jrSteps.wait{opacity:0;pointer-events:none}
+.jr-pin.arrived b{transform:scale(1.18)}

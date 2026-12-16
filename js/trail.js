@@ -44,6 +44,14 @@
   let T = { pts: [], chunks: [], stops: [], gap: null, top: 0, end: 0 };
   let markers = [];
 
+  const catmull = (P, per) => { const out = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < per; k++) { const t = k / per, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); } } out.push(P[P.length - 1].slice()); return out; };
+  // full-circle curl inserted after vp[i], tangent-continuous, bulging upward
+  function curlAt(vp, i, r) {
+    const q = vp[i], tvx = vp[i + 1][0] - vp[i - 1][0], tvy = vp[i + 1][1] - vp[i - 1][1], tl = Math.hypot(tvx, tvy) || 1;
+    const T = [tvx / tl, tvy / tl]; let N = [T[1], -T[0]]; if (N[1] > 0) N = [-N[0], -N[1]];
+    const loop = []; for (let k = 1; k <= 44; k++) { const a = (k / 44) * Math.PI * 2; loop.push([q[0] + T[0] * r * Math.sin(a) + N[0] * r * (1 - Math.cos(a)), q[1] + T[1] * r * Math.sin(a) + N[1] * r * (1 - Math.cos(a))]); }
+    vp.splice(i + 1, 0, ...loop);
+  }
   function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
 
   function buildTrail() {
@@ -66,37 +74,90 @@
     // journey gap: trail dives into the map
     const jr = $("#journey"); const gap = jr ? [docTop(jr) + 40, docTop(jr) + jr.offsetHeight - 10] : null;
 
-    // sample a monotonic-y path through the stops
+    // ---- winding path. Each point: x,y (visual), d (scroll drive, monotonic), l (length)
     const pts = [];
-    const push = (x, y) => { const l = pts.length ? pts[pts.length - 1] : null; if (!l || y >= l.y) pts.push({ x, y }); };
-    const wiggle = (x0, ya, yb, amp) => { const n = Math.max(2, Math.ceil((yb - ya) / 8)); for (let i = 1; i <= n; i++) { const y = lerp(ya, yb, i / n); push(x0 + Math.sin((y - ya) / 260) * amp * Math.sin(Math.PI * i / n), y); } };
-    const cross = (x0, y0, x1, y1) => { const n = Math.max(24, Math.ceil(Math.abs(x1 - x0) / 10)); for (let i = 1; i <= n; i++) { const t = i / n; const u = 1 - t;
-      const x = u * u * u * x0 + 3 * u * u * t * x0 + 3 * u * t * t * x1 + t * t * t * x1;
-      const y = u * u * u * y0 + 3 * u * u * t * (y0 + (y1 - y0) * 0.55) + 3 * u * t * t * (y1 - (y1 - y0) * 0.55) + t * t * t * y1; push(x, y); } };
-    push(stops[0].x, stops[0].y);
+    const wrap = document.querySelector(".wrap");
+    const cL = wrap ? wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft) : 80;
+    const sideIn = mob ? 4 : clamp(cL - gL - 20, 10, 46), sideOut = mob ? 5 : Math.max(8, gL - 12);
+    // obstacles = real content; crossings must pass through empty bands only
+    const obs = $$("main h1, main h2, main h3, main p, main li, main figure, main img, main table, main .eyebrow, main a, main button")
+      .filter((el) => !el.closest("#journey, .stop-mark, .drawer, #lb, .strip"))
+      .map((el) => { const r = el.getBoundingClientRect(); return { t: r.top + scrollY, b: r.bottom + scrollY, l: r.left, r: r.right }; })
+      .filter((o) => o.b - o.t > 2 && o.r > gL + 70 && o.l < gR - 70);
+    // pinned (sticky) sections: their content covers the whole scroll span
+    $$(".strip").forEach((el) => obs.push({ t: docTop(el), b: docTop(el) + el.offsetHeight, l: 0, r: W }));
+    // add a piece: visual points + drive range [d0,d1] mapped by arc length
+    const piece = (vp, d0, d1) => {
+      let L = 0; const ls = vp.map((q, i) => (L += i ? Math.hypot(q[0] - vp[i - 1][0], q[1] - vp[i - 1][1]) : 0));
+      vp.forEach((q, i) => { if (i === 0 && pts.length) return; pts.push({ x: q[0], y: q[1], d: L ? lerp(d0, d1, ls[i] / L) : d1 }); });
+    };
+    // side run: meander inside the gutter + small forward-moving curls
+    const runSide = (x0, y0, y1, dir) => {
+      const h = y1 - y0; if (h < 2) return;
+      const ramp = (y) => { const e = Math.min(1, (y - y0) / 140, (y1 - y) / 140); return e <= 0 ? 0 : e * e * (3 - 2 * e); };
+      const off = (y) => { const u = Math.sin((y - y0) / 68 + 0.6) * 0.72 + Math.sin((y - y0) / 29) * 0.28; return (u < 0 ? u * sideOut : u * sideIn) * dir * ramp(y); };
+      const r = mob ? 0 : Math.min(18, (sideIn + sideOut) / 2 - 3), adv = 46;
+      const n = r >= 9 ? Math.max(0, Math.floor((h - 260) / 700)) : 0;
+      const marks = []; for (let k = 1; k <= n; k++) marks.push(y0 + (h * k) / (n + 1));
+      let ya = y0;
+      const straight = (yA, yB) => { const vp = []; const m = Math.max(2, Math.ceil((yB - yA) / 7)); for (let i = 0; i <= m; i++) { const y = lerp(yA, yB, i / m); vp.push([x0 + off(y), y]); } piece(vp, yA, yB); };
+      marks.forEach((my) => {
+        straight(ya, my);
+        // curl: forward-moving loop toward the content side (dir), returns to the run
+        const vp = [], m = 40, qx = x0 + off(my);
+        for (let i = 0; i <= m; i++) { const f = (i / m) * Math.PI * 2; vp.push([qx + dir * r * (1 - Math.cos(f)), my + (adv * i) / m + r * Math.sin(f)]); }
+        piece(vp, my, my + adv); ya = my + adv;
+      });
+      straight(ya, y1);
+    };
+    // crossing: serpentine with curls through an empty band [ya, yb]
+    const crossing = (xa, ya, xb, yb, bandBot, center) => {
+      const h = yb - ya, dx = xb - xa, dir = Math.sign(dx) || 1, ad = Math.abs(dx);
+      const hb = bandBot - ya; // usable height for the swoops
+      const sw = Math.min(46, hb * 0.18);
+      const P = [[xa, ya], [xa + dir * Math.min(70, ad * 0.06), ya + hb * 0.42], [xa + dx * 0.3, ya + hb * 0.62 + sw], [xa + dx * 0.52, ya + hb * 0.5 - sw * 0.6], [xa + dx * 0.76, ya + hb * 0.72 + sw * 0.5], center ? [xb, yb - Math.min(90, hb * 0.4)] : [xb - dir * Math.min(60, ad * 0.05), ya + hb * 0.9], [xb, yb]];
+      let vp = catmull(P, 26);
+      // curls at ~0.32 and ~0.72 of the way (one on short crossings)
+      const fr = ad > 520 ? [0.33, 0.7] : [0.5];
+      fr.slice().reverse().forEach((f) => {
+        const tx = xa + dx * f; let i = 1; while (i < vp.length - 2 && (vp[i][0] - tx) * dir < 0) i++;
+        const r = Math.min(mob ? 0 : 58, (vp[i][1] - ya - 8) / 2); if (r < 14) return;
+        curlAt(vp, i, r);
+      });
+      piece(vp, ya, yb);
+    };
+    const bands = [];
+    pts.push({ x: stops[0].x, y: stops[0].y, d: stops[0].y });
     for (let i = 1; i < stops.length; i++) {
-      const a = pts[pts.length - 1], b = stops[i];
-      let yEnd = b.y;
-      // if gap lies between a and b: go to gap start, jump, resume at gap end
-      if (gap && a.y < gap[0] && b.y > gap[1]) {
-        wiggle(a.x, a.y, gap[0], mob ? 4 : 10); pts.push({ x: a.x, y: gap[0], brk: true }); pts.push({ x: a.x, y: gap[1], resume: true });
+      let c = pts[pts.length - 1]; const b = stops[i];
+      const dir = (x) => (x < W / 2 ? 1 : -1);
+      if (gap && c.y < gap[0] && b.y > gap[1]) {
+        runSide(c.x, c.y, gap[0], dir(c.x)); const e = pts[pts.length - 1]; e.brk = true;
+        pts.push({ x: c.x, y: gap[1], d: gap[1], resume: true }); c = pts[pts.length - 1];
       }
-      const c = pts[pts.length - 1];
-      if (Math.abs(c.x - b.x) < 2) wiggle(c.x, c.y, yEnd, mob ? 4 : 12);
-      else { const span = Math.min(mob ? 160 : 340, Math.max(160, (yEnd - c.y) * 0.8)); const yc = yEnd - span; if (yc > c.y) wiggle(c.x, c.y, yc, mob ? 4 : 12); cross(c.x, Math.max(c.y, yc), b.x, yEnd); }
+      if (Math.abs(c.x - b.x) < 2) { runSide(c.x, c.y, b.y, dir(c.x)); continue; }
+      // empty band right above the stop's eyebrow
+      const ey = b.sec.querySelector(".eyebrow") || b.sec.querySelector("h2");
+      const bot = Math.min(b.y - 14, ey ? docTop(ey) - 18 : b.y - 30);
+      let top = c.y + 20; obs.forEach((o) => { if (o.t < bot - 4 && o.b + 26 > top) top = Math.min(bot, o.b + 26); });
+      if (bot - top < 110) top = Math.max(c.y + 4, bot - 110);
+      bands.push([b.id, Math.round(top), Math.round(bot)]);
+      if (top > c.y + 2) runSide(c.x, c.y, top, dir(c.x));
+      crossing(c.x, top, b.x, b.y, bot, b.side === "center");
     }
+    T.bands = bands;
     // tail after finish: short fade
-    const last = pts[pts.length - 1]; push(last.x, last.y + 60);
+    const last = pts[pts.length - 1]; pts.push({ x: last.x, y: last.y + 60, d: last.d + 60 });
     // cumulative length
     let L = 0; pts.forEach((p, i) => { if (i && !p.resume) L += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y); p.l = L; });
-    // chunks (~600px tall) for cheap repaint
+    // chunks (~700px of path) for cheap repaint
     const chunks = []; let cur = null;
-    pts.forEach((p, i) => {
-      if (!cur || p.resume || p.y - cur.y0 > 600) { if (cur && !p.resume) cur.pts.push(p); cur = { pts: [], y0: p.y }; chunks.push(cur); }
+    pts.forEach((p) => {
+      if (!cur || p.resume || p.l - cur.l0 > 700) { if (cur && !p.resume) cur.pts.push(p); cur = { pts: [], l0: p.l }; chunks.push(cur); }
       if (p.brk) { cur.pts.push(p); cur = null; return; }
       cur.pts.push(p);
     });
-    T = { pts, chunks: chunks.filter((c) => c.pts.length > 1), stops, gap, top: stops[0].y, end: last.y, W, mob };
+    T = { pts, chunks: chunks.filter((c) => c.pts.length > 1), stops, gap, top: stops[0].y, end: last.d, W, mob, bands, gL };
     renderTrail();
   }
 
@@ -107,16 +168,13 @@
     tsvg.setAttribute("width", T.W); tsvg.setAttribute("height", H); tsvg.setAttribute("viewBox", `0 0 ${T.W} ${H}`);
     tsvg.innerHTML = "";
     const d = (c) => "M" + c.pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L");
-    const defs = document.createElementNS(NS, "defs"); tsvg.appendChild(defs);
-    const gBase = document.createElementNS(NS, "g"); gBase.setAttribute("class", "t-base"); tsvg.appendChild(gBase);
+        const gBase = document.createElementNS(NS, "g"); gBase.setAttribute("class", "t-base"); tsvg.appendChild(gBase);
     const gProg = document.createElementNS(NS, "g"); gProg.setAttribute("class", "t-prog"); tsvg.appendChild(gProg);
-    T.chunks.forEach((c, i) => {
+    T.chunks.forEach((c) => {
       const b = document.createElementNS(NS, "path"); b.setAttribute("d", d(c)); gBase.appendChild(b);
-      const cp = document.createElementNS(NS, "clipPath"); cp.id = "tc" + i; const r = document.createElementNS(NS, "rect");
-      r.setAttribute("x", -50); r.setAttribute("width", T.W + 100); r.setAttribute("y", c.pts[0].y - 20); r.setAttribute("height", 0); cp.appendChild(r); defs.appendChild(cp);
-      const p = document.createElementNS(NS, "path"); p.setAttribute("d", d(c)); p.style.strokeDashoffset = (-c.pts[0].l).toFixed(1);
-      p.setAttribute("clip-path", `url(#tc${i})`); gProg.appendChild(p);
-      c.el = p; c.clip = r; c.state = "";
+      const p = document.createElementNS(NS, "path"); p.setAttribute("d", d(c));
+      p.style.strokeDashoffset = (c.l0 % 19).toFixed(1); p.style.display = "none"; gProg.appendChild(p);
+      c.el = p; c.state = "";
     });
     // stop markers (HTML, crisp, composited)
     markers.forEach((m) => m.el.remove()); markers = [];
@@ -134,14 +192,23 @@
     lastY = -1; tick();
   }
 
-  // y -> x on the trail (binary search on monotonic y)
+  // scroll drive -> point on the trail (binary search on monotonic d)
   function at(y) {
-    const P = T.pts; if (!P.length) return { x: 0, y };
+    const P = T.pts; if (!P.length) return { x: 0, y, l: 0 };
     let lo = 0, hi = P.length - 1;
-    if (y <= P[0].y) return P[0]; if (y >= P[hi].y) return P[hi];
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].y <= y) lo = m; else hi = m; }
-    const a = P[lo], b = P[hi]; const t = (y - a.y) / (b.y - a.y || 1);
-    return { x: lerp(a.x, b.x, t), y, l: lerp(a.l, b.l, t), gap: !!a.brk };
+    if (y <= P[0].d) return P[0]; if (y >= P[hi].d) return P[hi];
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].d <= y) lo = m; else hi = m; }
+    const a = P[lo], b = P[hi]; if (b.resume) return a; const t = (y - a.d) / (b.d - a.d || 1);
+    return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), l: lerp(a.l, b.l, t) };
+  }
+  // dash pattern 10/9 revealed up to length `rev` (no mask/clip: cheap, works with loops)
+  function dashTo(off, rev) {
+    if (rev <= 0) return "0 100000";
+    let rem = rev + off; const a = []; let on = true;
+    while (rem > 0) { const v = Math.min(on ? 10 : 9, rem); a.push(v.toFixed(1)); rem -= v; on = !on; }
+    if (on) a[a.length - 1] = "100000"; else a.push("100000");
+    if (a.length % 2) a.push("0");
+    return a.join(" ");
   }
 
   /* ---------- reveal "out of the stop" ---------- */
@@ -176,14 +243,15 @@
     const wy = clamp(y + VH * (T.mob ? 0.62 : 0.6), T.top, T.end);
     const p = at(wy);
     const inGap = T.gap && wy > T.gap[0] && wy < T.gap[1];
-    walker.style.transform = `translate(${p.x.toFixed(1)}px,${wy.toFixed(1)}px)`;
+    walker.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
     walker.classList.toggle("hide", inGap || y + VH < T.top - 10 || wy <= T.top + 2);
     walker.classList.toggle("end", wy >= T.end - 70);
     T.chunks.forEach((c) => {
-      const y0 = c.pts[0].y, y1 = c.pts[c.pts.length - 1].y;
-      const st = wy >= y1 ? "done" : wy <= y0 ? "todo" : "act";
+      const l1 = c.pts[c.pts.length - 1].l, d0 = c.pts[0].d, d1 = c.pts[c.pts.length - 1].d;
+      const st = wy >= d1 ? "done" : wy <= d0 ? "todo" : "act";
       if (st !== c.state || st === "act") {
-        c.clip.setAttribute("height", st === "done" ? y1 - y0 + 40 : st === "todo" ? 0 : wy - y0 + 20);
+        c.el.style.display = st === "todo" ? "none" : "";
+        if (st !== "todo") c.el.style.strokeDasharray = dashTo(c.l0 % 19, st === "done" ? l1 - c.l0 + 2 : Math.max(0, p.l - c.l0));
         c.state = st;
       }
     });
@@ -447,6 +515,37 @@
   }
   window.journeyGo = go;
 
+  // intro: the page trail keeps winding into the map and leads to pin 01
+  let apSvg = null, ap = null;
+  function approach(S) {
+    if (!apSvg) {
+      apSvg = document.createElementNS(NS, "svg"); apSvg.setAttribute("class", "jr-approach");
+      apSvg.innerHTML = '<path class="b"/><path class="p"/>'; canvas.after(apSvg);
+    }
+    const key = `${MW}x${MH}x${T.gL}`;
+    if (!ap || ap.key !== key) {
+      const mr = map.getBoundingClientRect();
+      const ex = clamp((T.gL || 30) - mr.left, 12, MW * 0.3);
+      const [px, py] = proj(camOv, pinEls[0].p[0], pinEls[0].p[1]);
+      const dx = px - ex, mob = isMobile();
+      const P = [[ex, -12], [ex + (mob ? 6 : 18), py * 0.28], [ex + dx * 0.22, py * 0.62], [ex + dx * 0.45, py * 0.5], [ex + dx * 0.68, py * 0.86], [px - dx * 0.12, py + (mob ? 30 : 55)], [px, py]];
+      const vp = catmull(P, 30);
+      const tx = ex + dx * 0.45; let i = 1; while (i < vp.length - 2 && vp[i][0] < tx) i++;
+      curlAt(vp, i, mob ? 16 : clamp(py * 0.12, 18, 42));
+      let L = 0; const pts = vp.map((q, k) => { if (k) L += Math.hypot(q[0] - vp[k - 1][0], q[1] - vp[k - 1][1]); return { x: q[0], y: q[1], l: L }; });
+      const d = "M" + vp.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L");
+      apSvg.setAttribute("width", MW); apSvg.setAttribute("height", MH); apSvg.setAttribute("viewBox", `0 0 ${MW} ${MH}`);
+      apSvg.children[0].setAttribute("d", d); apSvg.children[1].setAttribute("d", d);
+      ap = { key, pts, L };
+    }
+    const intro = S.seg === "intro", f = intro ? easeOut(clamp(S.u / 0.8, 0, 1)) : 1;
+    apSvg.classList.toggle("off", !intro);
+    steps.classList.toggle("wait", intro);
+    pinEls[0].e.classList.toggle("arrived", intro && f >= 1);
+    if (!intro) return;
+    apSvg.children[1].style.strokeDasharray = dashTo(0, f * ap.L);
+    if (f > 0.002) { const pp = partial(ap, f), l = pp[pp.length - 1]; mWalker.style.transform = `translate(${l.x}px,${l.y}px)`; mWalker.style.setProperty("--c", "#E8D9BC"); mWalker.classList.add("vis"); }
+  }
   function journeyFrame() {
     if (!jr || !FA) return;
     const y = scrollY; if (y === lastJ && !jDirty) return;
@@ -454,7 +553,7 @@
     lastJ = y; jDirty = false;
     const p = clamp((y - jTop) / jH, 0, 1) * SEGTOT;
     const S = stateAt(p);
-    drawMap(S); drawVectors(S); placeUI(S); setPanel(S.seg);
+    drawMap(S); drawVectors(S); placeUI(S); approach(S); setPanel(S.seg);
     // step fills + profile progress
     $$(".js-step", steps).forEach((b) => { const k = b.dataset.k; const v = S.draw[k] || 0; b.style.setProperty("--p", v); b.classList.toggle("done", v >= 1); });
     const pc = $(".jp-wrap:not(.leave) .pc", panel); if (pc && S.draw[S.seg] != null) pc.setAttribute("width", (S.draw[S.seg] * 300).toFixed(1));
